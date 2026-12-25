@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Power Consumption Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header">
+        <div class="container">
+            <h1><i class="fas fa-plug"></i> Power Consumption Dashboard</h1>
+            <div class="header-info">
+                <span id="lastUpdate">Last Update: --</span>
+                <span id="electricityRate">Rate: 8 BDT/kWh</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <div class="container">
+        <!-- Real-time Status Section -->
+        <section class="realtime-section">
+            <div class="section-header">
+                <h2><i class="fas fa-bolt"></i> Real-time Status</h2>
+                <button class="control-btn sync-btn" onclick="syncESP32()">
+                    <i class="fas fa-sync"></i> Sync ESP32
+                </button>
+            </div>
+            <div class="ports-grid">
+                <!-- Port 1 -->
+                <div class="port-card oscilloscope-style" id="port1">
+                    <div class="port-header">
+                        <div class="port-info">
+                            <h3>CH1 - Port 1</h3>
+                            <span class="status-indicator offline" id="status1">WAITING</span>
+                        </div>
+                        <div class="port-controls">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="toggle1" onchange="togglePort(1)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="oscilloscope-display">
+                        <div class="waveform-container">
+                            <div class="waveform voltage-wave">
+                                <div class="wave-header">
+                                    <span class="wave-label">V</span>
+                                    <span class="wave-value" id="voltage1">0V</span>
+                                </div>
+                                <canvas class="wave-canvas" id="voltageCanvas1" width="200" height="40"></canvas>
+                            </div>
+                            
+                            <div class="waveform current-wave">
+                                <div class="wave-header">
+                                    <span class="wave-label">I</span>
+                                    <span class="wave-value" id="current1">0A</span>
+                                </div>
+                                <canvas class="wave-canvas" id="currentCanvas1" width="200" height="40"></canvas>
+                            </div>
+                            
+                            <div class="waveform power-wave">
+                                <div class="wave-header">
+                                    <span class="wave-label">P</span>
+                                    <span class="wave-value" id="power1">0W</span>
+                                </div>
+                                <canvas class="wave-canvas" id="powerCanvas1" width="200" height="40"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="scope-grid"></div>
+                    </div>
+                </div>
+
+                <!-- Port 2 -->
+                <div class="port-card oscilloscope-style" id="port2">
+                    <div class="port-header">
+                        <div class="port-info">
+                            <h3>CH2 - Port 2</h3>
+                            <span class="status-indicator offline" id="status2">WAITING</span>
+                        </div>
+                        <div class="port-controls">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="toggle2" onchange="togglePort(2)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="oscilloscope-display">
+                        <div class="waveform-container">
+                            <div class="waveform voltage-wave">
+                                <div class="wave-header">
+                                    <span class="wave-label">V</span>
+                                    <span class="wave-value" id="voltage2">0V</span>
+                                </div>
+                                <canvas class="wave-canvas" id="voltageCanvas2" width="200" height="40"></canvas>
+                            </div>
+                            
+                            <div class="waveform current-wave">
+                                <div class="wave-header">
+                                    <span class="wave-label">I</span>
+                                    <span class="wave-value" id="current2">0A</span>
+                                </div>
+                                <canvas class="wave-canvas" id="currentCanvas2" width="200" height="40"></canvas>
+                            </div>
+                            
+                            <div class="waveform power-wave">
+                                <div class="wave-header">
+                                    <span class="wave-label">P</span>
+                                    <span class="wave-value" id="power2">0W</span>
+                                </div>
+                                <canvas class="wave-canvas" id="powerCanvas2" width="200" height="40"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="scope-grid"></div>
+                    </div>
+                </div>
+
+                <!-- Port 3 - DISABLED -->
+                <div class="port-card oscilloscope-style disabled" id="port3">
+                    <div class="port-header">
+                        <div class="port-info">
+                            <h3>CH3 - Port 3 <span class="disabled-label">(Future Use)</span></h3>
+                            <span class="status-indicator disabled" id="status3">DISABLED</span>
+                        </div>
+                        <div class="port-controls">
+                            <label class="toggle-switch disabled">
+                                <input type="checkbox" id="toggle3" disabled>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="oscilloscope-display disabled">
+                        <div class="waveform-container">
+                            <div class="waveform voltage-wave">
+                                <div class="wave-header">
+                                    <span class="wave-label">V</span>
+                                    <span class="wave-value" id="voltage3">--</span>
+                                </div>
+                                <canvas class="wave-canvas" id="voltageCanvas3" width="200" height="40"></canvas>
+                            </div>
+                            
+                            <div class="waveform current-wave">
+                                <div class="wave-header">
+                                    <span class="wave-label">I</span>
+                                    <span class="wave-value" id="current3">--</span>
+                                </div>
+                                <canvas class="wave-canvas" id="currentCanvas3" width="200" height="40"></canvas>
+                            </div>
+                            
+                            <div class="waveform power-wave">
+                                <div class="wave-header">
+                                    <span class="wave-label">P</span>
+                                    <span class="wave-value" id="power3">--</span>
+                                </div>
+                                <canvas class="wave-canvas" id="powerCanvas3" width="200" height="40"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="scope-grid"></div>
+                    </div>
+                </div>
+
+                <!-- Port 4 - DISABLED -->
+                <div class="port-card oscilloscope-style disabled" id="port4">
+                    <div class="port-header">
+                        <div class="port-info">
+                            <h3>CH4 - Port 4 <span class="disabled-label">(Future Use)</span></h3>
+                            <span class="status-indicator disabled" id="status4">DISABLED</span>
+                        </div>
+                        <div class="port-controls">
+                            <label class="toggle-switch disabled">
+                                <input type="checkbox" id="toggle4" disabled>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="oscilloscope-display disabled">
+                        <div class="waveform-container">
+                            <div class="waveform voltage-wave">
+                                <div class="wave-header">
+                                    <span class="wave-label">V</span>
+                                    <span class="wave-value" id="voltage4">--</span>
+                                </div>
+                                <canvas class="wave-canvas" id="voltageCanvas4" width="200" height="40"></canvas>
+                            </div>
+                            
+                            <div class="waveform current-wave">
+                                <div class="wave-header">
+                                    <span class="wave-label">I</span>
+                                    <span class="wave-value" id="current4">--</span>
+                                </div>
+                                <canvas class="wave-canvas" id="currentCanvas4" width="200" height="40"></canvas>
+                            </div>
+                            
+                            <div class="waveform power-wave">
+                                <div class="wave-header">
+                                    <span class="wave-label">P</span>
+                                    <span class="wave-value" id="power4">--</span>
+                                </div>
+                                <canvas class="wave-canvas" id="powerCanvas4" width="200" height="40"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="scope-grid"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Billing Summary Section -->
+        <section class="billing-section">
+            <h2><i class="fas fa-calculator" style="margin-bottom:  20px;"></i> Billing Summary</h2>
+            <div class="billing-grid">
+                <!-- Today's Summary -->
+                <div class="billing-card today-card">
+                    <h3><i class="fas fa-calendar-day"></i> Total ( Today )</h3>
+                    <div class="billing-metrics">
+                        <div class="metric">
+                            <span class="metric-label">Energy</span>
+                            <span class="metric-value" id="todayEnergy">0 kWh</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Cost</span>
+                            <span class="metric-value" id="todayCost">0 BDT</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Runtime</span>
+                            <span class="metric-value" id="todayRuntime">0h 0m</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Summary -->
+                <div class="billing-card monthly-card">
+                    <h3><i class="fas fa-calendar-alt"></i> This Month</h3>
+                    <div class="billing-metrics">
+                        <div class="metric">
+                            <span class="metric-label">Energy</span>
+                            <span class="metric-value" id="monthlyEnergy">0 kWh</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Cost</span>
+                            <span class="metric-value" id="monthlyCost">0 BDT</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Days</span>
+                            <span class="metric-value" id="monthlyDays">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Port-wise Daily Consumption -->
+                <div class="billing-card ports-daily-card">
+                    <h3><i class="fas fa-chart-bar"></i> Today ( Per Port )</h3>
+                    <div class="port-consumption">
+                        <div class="port-item">
+                            <span class="port-label">Port 1:</span>
+                            <span class="port-values">
+                                <span id="port1DailyEnergy">0 kWh</span> | 
+                                <span id="port1DailyCost">0 BDT</span>
+                            </span>
+                        </div>
+                        <div class="port-item">
+                            <span class="port-label">Port 2:</span>
+                            <span class="port-values">
+                                <span id="port2DailyEnergy">0 kWh</span> | 
+                                <span id="port2DailyCost">0 BDT</span>
+                            </span>
+                        </div>
+                        <div class="port-item disabled">
+                            <span class="port-label">Port 3:</span>
+                            <span class="port-values">
+                                <span id="port3DailyEnergy">-- kWh</span> | 
+                                <span id="port3DailyCost">-- BDT</span>
+                            </span>
+                        </div>
+                        <div class="port-item disabled">
+                            <span class="port-label">Port 4:</span>
+                            <span class="port-values">
+                                <span id="port4DailyEnergy">-- kWh</span> | 
+                                <span id="port4DailyCost">-- BDT</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Port-wise Monthly Consumption -->
+                <div class="billing-card ports-monthly-card">
+                    <h3><i class="fas fa-chart-line"></i> Monthly Consumption</h3>
+                    <div class="port-consumption">
+                        <div class="port-item">
+                            <span class="port-label">Port 1:</span>
+                            <span class="port-values">
+                                <span id="port1MonthlyEnergy">0 kWh</span> | 
+                                <span id="port1MonthlyCost">0 BDT</span>
+                            </span>
+                        </div>
+                        <div class="port-item">
+                            <span class="port-label">Port 2:</span>
+                            <span class="port-values">
+                                <span id="port2MonthlyEnergy">0 kWh</span> | 
+                                <span id="port2MonthlyCost">0 BDT</span>
+                            </span>
+                        </div>
+                        <div class="port-item disabled">
+                            <span class="port-label">Port 3:</span>
+                            <span class="port-values">
+                                <span id="port3MonthlyEnergy">-- kWh</span> | 
+                                <span id="port3MonthlyCost">-- BDT</span>
+                            </span>
+                        </div>
+                        <div class="port-item disabled">
+                            <span class="port-label">Port 4:</span>
+                            <span class="port-values">
+                                <span id="port4MonthlyEnergy">-- kWh</span> | 
+                                <span id="port4MonthlyCost">-- BDT</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Alerts and Notifications Section -->
+        <section class="alerts-section">
+            <h2><i class="fas fa-exclamation-triangle"></i> Alerts & Notifications</h2>
+            <div class="alerts-container" id="alertsContainer">
+                <div class="no-alerts">No active alerts</div>
+            </div>
+        </section>
+
+        <!-- Optimization Suggestions Section -->
+        <section class="suggestions-section">
+            <h2><i class="fas fa-lightbulb"></i> Cost Optimization Suggestions</h2>
+            <div class="suggestions-container" id="suggestionsContainer">
+                <div class="no-suggestions">No suggestions available</div>
+            </div>
+        </section>
+
+        <!-- Controls Section -->
+        <section class="controls-section">
+            <h2><i class="fas fa-cogs" style="margin-bottom:  20px;"></i> Controls</h2>
+            <div class="controls-grid">
+                <button class="control-btn export-btn" onclick="exportCSV()">
+                    <i class="fas fa-file-csv"></i> Export CSV
+                </button>
+                <button class="control-btn export-btn " onclick="exportPDF()">
+                    <i class="fas fa-file-pdf"></i> Export PDF
+                </button>
+                <button class="control-btn settings-btn" onclick="openSettings()">
+                    <i class="fas fa-cog"></i> Settings
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-cog"></i> System Configuration</h3>
+                <span class="close" onclick="closeSettings()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <!-- Electricity Rate Settings -->
+                <div class="settings-group">
+                    <h4><i class="fas fa-bolt"></i> Power Settings</h4>
+                    <div class="setting-item">
+                        <label for="electricityRateInput">Electricity Rate (BDT/kWh):</label>
+                        <div class="input-group">
+                            <input type="number" id="electricityRateInput" step="0.1" min="0" value="8" class="settings-input">
+                            <button onclick="updateElectricityRate()" class="settings-btn">Update</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alert Thresholds -->
+                <div class="settings-group">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Alert Thresholds</h4>
+                    <div class="setting-item">
+                        <label for="powerThresholdInput">High Power Alert (W):</label>
+                        <div class="input-group">
+                            <input type="number" id="powerThresholdInput" step="10" min="0" value="1000" class="settings-input">
+                            <button onclick="updatePowerThreshold()" class="settings-btn">Update</button>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <label for="costThresholdInput">Daily Cost Alert (BDT):</label>
+                        <div class="input-group">
+                            <input type="number" id="costThresholdInput" step="10" min="0" value="100" class="settings-input">
+                            <button onclick="updateCostThreshold()" class="settings-btn">Update</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Settings -->
+                <div class="settings-group">
+                    <h4><i class="fas fa-microchip"></i> System Settings</h4>
+                    <div class="setting-item">
+                        <label for="updateIntervalInput">Update Interval (seconds):</label>
+                        <div class="input-group">
+                            <input type="number" id="updateIntervalInput" step="1" min="1" max="60" value="5" class="settings-input">
+                            <button onclick="updateInterval()" class="settings-btn">Update</button>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <label>Auto-refresh Dashboard:</label>
+                        <div class="toggle-group">
+                            <label class="toggle-switch small">
+                                <input type="checkbox" id="autoRefreshToggle" checked onchange="toggleAutoRefresh()">
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-label">Enabled</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Management -->
+                <div class="settings-group">
+                    <h4><i class="fas fa-database"></i> Data Management</h4>
+                    <div class="setting-item">
+                        <button onclick="resetDailyData()" class="settings-btn danger">
+                            <i class="fas fa-trash"></i> Reset Today's Data
+                        </button>
+                        <button onclick="resetMonthlyData()" class="settings-btn danger">
+                            <i class="fas fa-calendar-times"></i> Reset Monthly Data
+                        </button>
+                        <button onclick="clearAllAlerts()" class="settings-btn warning">
+                            <i class="fas fa-bell-slash"></i> Clear All Alerts
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Device Information -->
+                <div class="settings-group">
+                    <h4><i class="fas fa-info-circle"></i> Device Information</h4>
+                    <div class="device-info">
+                        <div class="info-item">
+                            <span class="info-label">System Version:</span>
+                            <span class="info-value">v1.2.0</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Last Calibration:</span>
+                            <span class="info-value" id="lastCalibration">--</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Uptime:</span>
+                            <span class="info-value" id="systemUptime">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
