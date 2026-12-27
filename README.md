@@ -4,7 +4,10 @@ An ESP32-based IoT system that measures the power used by each appliance, works 
 
 This is the project behind our conference paper at **IEEE OMLET 2026** ([details below](#conference-paper)).
 
-[![Watch the showcase video](docs/showcase-cover.jpg)](docs/showcase.mp4)
+
+https://github.com/user-attachments/assets/865fc247-c3b1-48eb-a58a-e014e90ac27b
+
+
 
 ![Dashboard](docs/dashboard.jpg)
 
